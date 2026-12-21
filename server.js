@@ -134,6 +134,88 @@ app.get("/api/parking", (req, res) => {
   res.json(parkingData);
 });
 
+
+app.get("/api/parking/dataset", async (req, res) => {
+    try {
+        const { start, end } = req.query;
+
+        const limit = Number(req.query.limit || 10000);
+
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100000) {
+            return res.status(400).json({
+                error: "Limit 1 ile 100000 arasında olmalıdır."
+            });
+        }
+
+        const conditions = [];
+        const values = [];
+
+        if (start) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(start) ||
+                isNaN(Date.parse(start))) {
+                return res.status(400).json({
+                    error: "Başlangıç tarihi YYYY-MM-DD formatında olmalıdır."
+                });
+            }
+
+            values.push(start);
+            conditions.push(`kayit_zamani >= $${values.length}::date`);
+        }
+
+        if (end) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(end) ||
+                isNaN(Date.parse(end))) {
+                return res.status(400).json({
+                    error: "Bitiş tarihi YYYY-MM-DD formatında olmalıdır."
+                });
+            }
+
+            values.push(end);
+            conditions.push(
+                `kayit_zamani < ($${values.length}::date + INTERVAL '1 day')`
+            );
+        }
+
+        if (start && end && start > end) {
+            return res.status(400).json({
+                error: "Başlangıç tarihi bitiş tarihinden sonra olamaz."
+            });
+        }
+
+        const whereClause = conditions.length
+            ? `WHERE ${conditions.join(" AND ")}`
+            : "";
+
+        values.push(limit);
+
+        const query = `
+            SELECT *
+            FROM (
+                SELECT *
+                FROM parking_readings
+                ${whereClause}
+                ORDER BY kayit_zamani DESC
+                LIMIT $${values.length}
+            ) AS recent
+            ORDER BY kayit_zamani ASC
+        `;
+
+        const result = await pool.query(query, values);
+
+        res.json({
+            toplam_kayit: result.rows.length,
+            veriler: result.rows
+        });
+
+    } catch (error) {
+        console.error("Dataset hatası:", error);
+
+        res.status(500).json({
+            error: "Veriler alınamadı."
+        });
+    }
+});
+
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });
