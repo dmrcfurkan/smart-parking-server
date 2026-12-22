@@ -615,12 +615,6 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-bold text-slate-200">{barrierOpen ? 'Bariyer Açık' : 'Bariyer Kapalı'}</span>
-                  <button
-                    onClick={handleToggleBarrier}
-                    className="rounded-lg border border-sky-400/40 bg-sky-500/15 px-3.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25"
-                  >
-                    Aç / Kapat
-                  </button>
                 </div>
               </div>
             </div>
