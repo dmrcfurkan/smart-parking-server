@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+.bg-cyber-grid {
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes radarWave {
+  0% { opacity: 0.15; transform: translateY(-2px); }
+  50% { opacity: 0.95; }
+  100% { opacity: 0.15; transform: translateY(3px); }
+}
+
+.radar-arc {
+  animation: radarWave 1.6s infinite;
+}
